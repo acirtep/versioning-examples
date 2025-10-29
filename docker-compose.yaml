@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  versioning-examples:
+    image: versioning-examples-duckdb
+    container_name: versioning-examples
+    build:
+      dockerfile: Dockerfile
+    volumes:
+      - ./data:/app/data
+      - ./versioning_examples:/app/versioning_examples
+    environment:
+      LD_PRELOAD: /usr/lib/aarch64-linux-gnu/faketime/libfaketime.so.1
+      TZ: UTC
+    command:
+      - bash
+      - -c
+      - |
+        FAKETIME="2025-01-01 12:00:00" uv run versioning_examples/create_tables.py
+        FAKETIME="2025-01-02 12:00:00" uv run versioning_examples/load_stg.py 1
+        FAKETIME="2025-01-02 13:00:00" uv run versioning_examples/load_dim.py 1
+        FAKETIME="2025-02-02 12:00:00" uv run versioning_examples/load_stg.py 2
+        FAKETIME="2025-02-02 13:00:00" uv run versioning_examples/load_dim.py 2
+        FAKETIME="2025-03-02 12:00:00" uv run versioning_examples/load_stg.py 3
+        FAKETIME="2025-03-02 13:00:00" uv run versioning_examples/load_dim.py 3
+#    command: tail -f /dev/null
